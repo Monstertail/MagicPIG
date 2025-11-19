@@ -296,9 +296,15 @@ class Grape2Cache(Cache):
         # for layer_idx>=2, we build the graph
         else:
             qk = torch.matmul(query_states, key_states.transpose(2,3)) #dim: [batch, num_heads, num_q, num_k]
+
+            T = 16
+            top_vals_q, top_idx_q = qk.topk(k=T, dim=-1)       # [B,H,Lq,T]
+            qk_sparse = torch.zeros_like(qk)
+            qk_sparse.scatter_(-1, top_idx_q, top_vals_q)  
             
-            # Compute K-K similarity matrix: K^T Q^T Q K
-            kk_sim = torch.matmul(qk.transpose(-2, -1), qk)  # dim: [batch, num_heads, num_k, num_k]
+            # # Compute K-K similarity matrix: K^T Q^T Q K
+            # kk_sim = torch.matmul(qk.transpose(-2, -1), qk)  # dim: [batch, num_heads, num_k, num_k]
+            kk_sim = torch.matmul(qk_sparse.transpose(-2, -1), qk_sparse)
             
             # Manually mask out diagonal (self-similarity) to exclude self from neighbors
             # This is more explicit and safer than relying on diagonal being largest
