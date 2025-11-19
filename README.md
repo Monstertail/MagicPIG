@@ -16,7 +16,7 @@ Only Intel CPUs are supported now. We also provide a huggingface-like implementa
     export L=150 # LSH hyper-parameter for MagicPIG and number of selected pages for Quest
     export sink=4 # sink token
     export local=64 # local token
-    export model=0 # 0: MagicPIG; 1: Quest; 2: TopK 3: Oracle Sampling
+    export model=6 # 0: MagicPIG; 1: Quest; 2: TopK 3: Oracle Sampling
     export expid=0
     bash run.sh llama3-8b-chat-128k synthetic $K $L $sink $local $model $expid
 

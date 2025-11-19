@@ -32,6 +32,8 @@ class HuggingFaceModel:
             from transformers import LlamaForCausalLM
         elif Q == 6:
             from llama_grape import LlamaForCausalLM
+        elif Q == 8:
+            from llama_grape2 import LlamaForCausalLM
         elif Q == 7:
              from llama_pos import LlamaForCausalLM 
         self.tokenizer = AutoTokenizer.from_pretrained(name_or_path, trust_remote_code=True)
