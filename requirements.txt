@@ -1,4 +1,3 @@
-Cython
 transformers==4.43.1
 nemo-toolkit==1.21.0
 flask
@@ -21,7 +20,6 @@ pyannote-core==5.0.0
 pyannote-database==5.1.0
 pyannote-metrics==3.2.1
 pytorch-lightning==2.0.7
-youtokentome
 librosa
 webdataset
 editdistance
