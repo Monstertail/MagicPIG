@@ -296,16 +296,20 @@ class Grape2Cache(Cache):
         # for layer_idx>=2, we build the graph
         else:
             qk = torch.matmul(query_states, key_states.transpose(2,3)) #dim: [batch, num_heads, num_q, num_k]
-            qk = torch.matmul(qk.transpose(-2, -1), qk)
-            # get the max indice for each key
-            q_indices = qk.argmax(dim=-2)
-            # get the topk indices for the query-key similarity matrix
+            
+            # Compute K-K similarity matrix: K^T Q^T Q K
+            kk_sim = torch.matmul(qk.transpose(-2, -1), qk)  # dim: [batch, num_heads, num_k, num_k]
+            
+            # Manually mask out diagonal (self-similarity) to exclude self from neighbors
+            # This is more explicit and safer than relying on diagonal being largest
+            mask = torch.eye(kk_sim.shape[-1], device=kk_sim.device, dtype=torch.bool)
+            kk_sim = kk_sim.masked_fill(mask, float('-inf'))  # Set diagonal to -inf
+            
+            # For each key, select top-kn most similar keys as neighbors
             # number of neighbors kn is set to 2.
             # todo(jinwei): set kn to self.K in the future
             kn = 2
-            topkn_indices = qk.topk(k=kn, dim=-1).indices
-            q_indices_expanded = q_indices.unsqueeze(-1).expand(-1, -1, -1, kn)  # dim: [batch, num_heads, num_k, kn]
-            grape_neighbors = torch.gather(topkn_indices, -2, q_indices_expanded)  # dim: [batch, num_heads, num_k, kn]
+            grape_neighbors = kk_sim.topk(k=kn, dim=-1).indices  # dim: [batch, num_heads, num_k, kn]
 
             # build the graph
             if len(self.grape_graphs) <= layer_idx:
